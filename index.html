@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>МЕГА-ВИКТОРИНА</title>
+  <style>
+    :root {
+      --bg1: #0b0f2f;
+      --bg2: #1e1354;
+      --bg3: #0e2a5c;
+      --gold: #ffd166;
+      --gold-glow: rgba(255, 209, 102, 0.45);
+      --accent: #6c5ce7;
+      --accent2: #00d2ff;
+      --correct: #00e676;
+      --wrong: #ff3d71;
+      --card: rgba(16, 22, 58, 0.78);
+      --border: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      background-size: 300% 300%;
+      animation: bgShift 14s ease infinite;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(108, 92, 231, 0.15);
+      position: relative;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .logo-badge {
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--gold), #ff9f43);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .sound-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .screen { display: none; animation: fadeIn 0.35s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Стартовый экран */
+    .title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #fff, var(--gold), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #cbd5ff;
+      font-size: 0.98rem;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    .tiers-preview {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tier-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+
+    .tier-box b { display: block; font-size: 1rem; margin-bottom: 2px; }
+    .t-easy b { color: #2ecc71; }
+    .t-med b { color: #00d2ff; }
+    .t-hard b { color: #ff9f43; }
+    .t-imp b { color: #ff3d71; }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #e0e7ff;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      font-size: 1.05rem;
+      outline: none;
+      transition: 0.25s;
+    }
+
+    .name-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px var(--gold-glow);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #ff9f43, #ffd166, #ff9f43);
+      background-size: 200% auto;
+      color: #14102b;
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 8px 25px rgba(255, 159, 67, 0.35);
+    }
+
+    .primary-btn:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+    }
+
+    .primary-btn:active { transform: scale(0.98); }
+
+    /* Экран игры */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .score-pill {
+      color: var(--gold);
+      border-color: rgba(255, 209, 102, 0.45);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.2);
+    }
+
+    .diff-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .diff-easy { background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+    .diff-med { background: rgba(0, 210, 255, 0.2); color: #00d2ff; border: 1px solid #00d2ff; }
+    .diff-hard { background: rgba(255, 159, 67, 0.2); color: #ff9f43; border: 1px solid #ff9f43; }
+    .diff-imp {
+      background: rgba(255, 61, 113, 0.25);
+      color: #ff5c8a;
+      border: 1px solid #ff3d71;
+      box-shadow: 0 0 15px rgba(255, 61, 113, 0.4);
+    }
+
+    /* Таймер */
+    .timer-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00e676, #ffd166, #ff3d71);
+      transition: width 1s linear;
+    }
+
+    .timer-text {
+      text-align: right;
+      font-size: 0.85rem;
+      color: #cbd5ff;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .timer-text.danger { color: #ff3d71; animation: pulse 0.6s infinite; }
+    @keyframes pulse { 50% { opacity: 0.4; } }
+
+    /* Карточка вопроса в стиле Миллионера */
+    .question-box {
+      background: linear-gradient(145deg, rgba(24, 34, 92, 0.95), rgba(14, 18, 52, 0.95));
+      border: 2px solid rgba(0, 210, 255, 0.45);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      box-shadow: 0 0 24px rgba(0, 210, 255, 0.15);
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .options-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(255, 209, 102, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .letter {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 209, 102, 0.2);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .option-btn.correct {
+      border-color: var(--correct);
+      background: rgba(0, 230, 118, 0.25);
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+    }
+
+    .option-btn.correct .letter { background: var(--correct); color: #0b1a10; }
+
+    .option-btn.wrong {
+      border-color: var(--wrong);
+      background: rgba(255, 61, 113, 0.25);
+      box-shadow: 0 0 20px rgba(255, 61, 113, 0.4);
+    }
+
+    .option-btn.wrong .letter { background: var(--wrong); color: #fff; }
+
+    .feedback {
+      text-align: center;
+      margin-top: 16px;
+      min-height: 24px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* Финальный экран */
+    .result-card {
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    .trophy { font-size: 4rem; margin-bottom: 10px; }
+    .final-score {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 0 25px var(--gold-glow);
+      margin: 10px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.9rem;
+    }
+
+    .stat-item span { display: block; font-size: 1.25rem; font-weight: 800; margin-top: 4px; color: #fff; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top-controls">
+    <div class="logo-badge">⚡ МЕГА-ВИКТОРИНА</div>
+    <button class="sound-btn" id="soundToggle">🔊 Звук: ВКЛ</button>
+  </div>
+
+  <!-- 1. СТАРТ -->
+  <div class="screen active" id="startScreen">
+    <h1 class="title">Проверь свой интеллект!</h1>
+    <p class="subtitle">24 вопроса обо всём на свете. Сложность растёт с каждым этапом — чем труднее вопрос, тем больше баллов!</p>
+
+    <div class="tiers-preview">
+      <div class="tier-box t-easy"><b>Лёгкий</b>+100 баллов</div>
+      <div class="tier-box t-med"><b>Средний</b>+250 баллов</div>
+      <div class="tier-box t-hard"><b>Сложный</b>+500 баллов</div>
+      <div class="tier-box t-imp"><b>Невозможный</b>+1000 баллов</div>
+    </div>
+
+    <div class="input-group">
+      <label for="playerName">Введи своё имя:</label>
+      <input type="text" id="playerName" class="name-input" placeholder="Например: Максим" maxlength="25" autocomplete="off" />
+    </div>
+
+    <button class="primary-btn" id="startBtn">Начать викторину</button>
+  </div>
+
+  <!-- 2. ИГРА -->
+  <div class="screen" id="quizScreen">
+    <div class="hud">
+      <div class="pill" id="qCounter">Вопрос 1 / 24</div>
+      <div class="diff-badge diff-easy" id="diffBadge">Лёгкий • +100</div>
+      <div class="pill score-pill" id="scoreDisplay">🏆 0</div>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-bar" id="timerBar"></div>
+    </div>
+    <div class="timer-text" id="timerText">⏱ 20 сек</div>
+
+    <div class="question-box" id="questionText">Загрузка...</div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- 3. РЕЗУЛЬТАТ -->
+  <div class="screen" id="resultScreen">
+    <div class="result-card">
+      <div class="trophy" id="trophyIcon">🏆</div>
+      <h2 id="resultTitle">Отличная игра!</h2>
+      <div class="final-score" id="finalScore">0 баллов</div>
+      <p class="subtitle" id="rankText"></p>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <button class="primary-btn" id="restartBtn">Сыграть ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // НАСТРОЙКИ TELEGRAM (ВСТАВЬ СВОИ ДАННЫЕ!)
+  // ==========================================
+  const BOT_TOKEN = "9238267896:AAGyyvvEgWiKaANBq7trGprF3euRnQB9Buc";
+  const CHAT_ID   = "8674814119";
+  // ==========================================
+
+  const QUESTIONS = [
+    // ЛЁГКИЕ (100 баллов)
+    { level: "easy", label: "Лёгкий", pts: 100, time: 20, q: "Какая планета Солнечной системы знаменита своими огромными кольцами?", opts: ["Марс", "Венера", "Сатурн", "Меркурий"], ans: 2 },
+    { level: "easy", label: "Лёгкий", pts: 100, time: 20, q: "Сколько граней у стандартного игрального кубика?", opts: ["4", "6", "8", "12"], ans: 1 },
+    { level: "easy", label: "Лёгкий", pts: 100, time: 20, q: "Какой газ растения поглощают из воздуха для фотосинтеза?", opts: ["Кислород", "Азот", "Углекислый газ", "Водород"], ans: 2 },
+    { level: "easy", label: "Лёгкий", pts: 100, time: 20, q: "В какой стране находятся знаменитые пирамиды в Гизе?", opts: ["Мексика", "Египет", "Перу", "Греция"], ans: 1 },
+    { level: "easy", label: "Лёгкий", pts: 100, time: 20, q: "Какой самый большой океан на Земле?", opts: ["Атлантический", "Индийский", "Северный Ледовитый", "Тихий"], ans: 3 },
+    { level: "easy", label: "Лёгкий", pts: 100, time: 20, q: "Из какого лёгкого металла делают корпус большинства современных самолётов?", opts: ["Алюминий", "Чугун", "Свинец", "Медь"], ans: 0 },
+
+    // СРЕДНИЕ (250 баллов)
+    { level: "med", label: "Средний", pts: 250, time: 22, q: "Сколько сердец у осьминога?", opts: ["1", "2", "3", "4"], ans: 2 },
+    { level: "med", label: "Средний", pts: 250, time: 22, q: "Какой химический элемент обозначается символом «Au»?", opts: ["Серебро", "Золото", "Алюминий", "Аргон"], ans: 1 },
+    { level: "med", label: "Средний", pts: 250, time: 22, q: "В какой игре главный враг — искусственный интеллект GLaDOS?", opts: ["Half-Life", "Portal", "Cyberpunk 2077", "Detroit: Become Human"], ans: 1 },
+    { level: "med", label: "Средний", pts: 250, time: 22, q: "Какая столица у Австралии?", opts: ["Сидней", "Мельбурн", "Канберра", "Брисбен"], ans: 2 },
+    { level: "med", label: "Средний", pts: 250, time: 22, q: "Какая кость в теле человека самая длинная и прочная?", opts: ["Плечевая", "Большеберцовая", "Бедренная", "Ключица"], ans: 2 },
+    { level: "med", label: "Средний", pts: 250, time: 22, q: "Какого цвета кожа у белого медведя под его белой шерстью?", opts: ["Розовая", "Белая", "Чёрная", "Серая"], ans: 2 },
+
+    // СЛОЖНЫЕ (500 баллов)
+    { level: "hard", label: "Сложный", pts: 500, time: 25, q: "На какой планете Солнечной системы сутки длиннее, чем её год?", opts: ["Меркурий", "Венера", "Марс", "Юпитер"], ans: 1 },
+    { level: "hard", label: "Сложный", pts: 500, time: 25, q: "Какой город до 1930 года официально назывался Константинополем?", opts: ["Афины", "Стамбул", "Анкара", "Измир"], ans: 1 },
+    { level: "hard", label: "Сложный", pts: 500, time: 25, q: "Какой металл является жидким при комнатной температуре (20 °C)?", opts: ["Галлий", "Ртуть", "Литий", "Цезий"], ans: 1 },
+    { level: "hard", label: "Сложный", pts: 500, time: 25, q: "Сколько реальных минут длится один полный цикл дня и ночи в Minecraft?", opts: ["10 минут", "15 минут", "20 минут", "24 минуты"], ans: 2 },
+    { level: "hard", label: "Сложный", pts: 500, time: 25, q: "Кто написал знаменитую картину «Звёздная ночь»?", opts: ["Клод Моне", "Пабло Пикассо", "Винсент Ван Гог", "Сальвадор Дали"], ans: 2 },
+    { level: "hard", label: "Сложный", pts: 500, time: 25, q: "Какая страна обладает самой длинной береговой линией в мире?", opts: ["Россия", "Индонезия", "Австралия", "Канада"], ans: 3 },
+
+    // НЕВОЗМОЖНЫЕ (1000 баллов)
+    { level: "imp", label: "Невозможный", pts: 1000, time: 28, q: "Как называется эффект, при котором горячая вода может замерзать быстрее холодной?", opts: ["Эффект Доплера", "Эффект Мпембы", "Эффект Кориолиса", "Эффект Казимира"], ans: 1 },
+    { level: "imp", label: "Невозможный", pts: 1000, time: 28, q: "В каком году было отправлено самое первое в истории электронное письмо (e-mail)?", opts: ["1965", "1971", "1983", "1991"], ans: 1 },
+    { level: "imp", label: "Невозможный", pts: 1000, time: 28, q: "Какое существо на Земле способно выживать в открытом космосе без скафандра?", opts: ["Тихоходка", "Скорпион", "Аксолотль", "Голый землекоп"], ans: 0 },
+    { level: "imp", label: "Невозможный", pts: 1000, time: 28, q: "Какой элемент сначала открыли на Солнце и только спустя годы нашли на Земле?", opts: ["Неон", "Гелий", "Водород", "Радий"], ans: 1 },
+    { level: "imp", label: "Невозможный", pts: 1000, time: 28, q: "Какое море на Земле не имеет ни одного берега?", opts: ["Тасманово море", "Саргассово море", "Коралловое море", "Море Уэдделла"], ans: 1 },
+    { level: "imp", label: "Невозможный", pts: 1000, time: 28, q: "Что означает число «42» в книге «Автостопом по галактике»?", opts: ["Число планет в Галактике", "Ответ на главный вопрос жизни, Вселенной и всего такого", "Код запуска звездолёта", "Скорость света в вакууме"], ans: 1 }
+  ];
+
+  const LETTERS = ["А", "Б", "В", "Г"];
+
+  // Звуковой движок (Web Audio API — работает без скачивания mp3)
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playTone(freq, duration, type = "sine", vol = 0.15) {
+    if (!soundEnabled) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  const sfx = {
+    click: () => playTone(520, 0.08, "triangle", 0.12),
+    tick: () => playTone(880, 0.05, "square", 0.05),
+    correct: () => {
+      playTone(523.25, 0.14, "triangle", 0.16);
+      setTimeout(() => playTone(659.25, 0.14, "triangle", 0.16), 90);
+      setTimeout(() => playTone(783.99, 0.28, "triangle", 0.18), 180);
+    },
+    wrong: () => {
+      playTone(220, 0.18, "sawtooth", 0.14);
+      setTimeout(() => playTone(160, 0.32, "sawtooth", 0.14), 140);
+    },
+    win: () => {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.25, "triangle", 0.16), i * 110));
+    }
+  };
+
+  // Состояние игры
+  let playerName = "";
+  let currentIdx = 0;
+  let score = 0;
+  let correctTotal = 0;
+  let timer = null;
+  let timeLeft = 0;
+  let startTime = 0;
+  let levelStats = { easy: 0, med: 0, hard: 0, imp: 0 };
+
+  const startScreen = document.getElementById("startScreen");
+  const quizScreen = document.getElementById("quizScreen");
+  const resultScreen = document.getElementById("resultScreen");
+
+  document.getElementById("soundToggle").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById("soundToggle").textContent = soundEnabled ? "🔊 Звук: ВКЛ" : "🔇 Звук: ВЫКЛ";
+    if (soundEnabled) sfx.click();
+  });
+
+  function showScreen(screen) {
+    [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove("active"));
+    screen.classList.add("active");
+  }
+
+  document.getElementById("startBtn").addEventListener("click", () => {
+    const input = document.getElementById("playerName");
+    playerName = input.value.trim();
+    if (!playerName) {
+      input.focus();
+      input.style.borderColor = "#ff3d71";
+      sfx.wrong();
+      return;
+    }
+    input.style.borderColor = "rgba(255,255,255,0.2)";
+    sfx.click();
+    startGame();
+  });
+
+  document.getElementById("restartBtn").addEventListener("click", () => {
+    sfx.click();
+    showScreen(startScreen);
+  });
+
+  function startGame() {
+    currentIdx = 0;
+    score = 0;
+    correctTotal = 0;
+    levelStats = { easy: 0, med: 0, hard: 0, imp: 0 };
+    startTime = Date.now();
+    showScreen(quizScreen);
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    clearInterval(timer);
+    const item = QUESTIONS[currentIdx];
+
+    document.getElementById("qCounter").textContent = `Вопрос ${currentIdx + 1} / ${QUESTIONS.length}`;
+    document.getElementById("scoreDisplay").textContent = `🏆 ${score}`;
+    document.getElementById("feedback").textContent = "";
+
+    const badge = document.getElementById("diffBadge");
+    badge.className = `diff-badge diff-${item.level}`;
+    badge.textContent = `${item.label} • +${item.pts}`;
+
+    document.getElementById("questionText").textContent = item.q;
+
+    const grid = document.getElementById("optionsGrid");
+    grid.innerHTML = "";
+    item.opts.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerHTML = `<span class="letter">${LETTERS[i]}</span><span>${opt}</span>`;
+      btn.onclick = () => selectAnswer(i, btn);
+      grid.appendChild(btn);
+    });
+
+    // Запуск таймера
+    timeLeft = item.time;
+    const bar = document.getElementById("timerBar");
+    const tText = document.getElementById("timerText");
+    bar.style.transition = "none";
+    bar.style.width = "100%";
+    tText.classList.remove("danger");
+    tText.textContent = `⏱ ${timeLeft} сек`;
+
+    setTimeout(() => {
+      bar.style.transition = `width ${item.time}s linear`;
+      bar.style.width = "0%";
+    }, 30);
+
+    timer = setInterval(() => {
+      timeLeft--;
+      tText.textContent = `⏱ ${timeLeft} сек`;
+      if (timeLeft <= 5 && timeLeft > 0) {
+        tText.classList.add("danger");
+        sfx.tick();
+      }
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        timeOut();
+      }
+    }, 1000);
+  }
+
+  function selectAnswer(chosenIdx, clickedBtn) {
+    clearInterval(timer);
+    const item = QUESTIONS[currentIdx];
+    const buttons = document.querySelectorAll(".option-btn");
+    buttons.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById("feedback");
+
+    if (chosenIdx === item.ans) {
+      clickedBtn.classList.add("correct");
+      score += item.pts;
+      correctTotal++;
+      levelStats[item.level]++;
+      document.getElementById("scoreDisplay").textContent = `🏆 ${score}`;
+      fb.style.color = "#00e676";
+      fb.textContent = `Верно! +${item.pts} баллов`;
+      sfx.correct();
+    } else {
+      clickedBtn.classList.add("wrong");
+      buttons[item.ans].classList.add("correct");
+      fb.style.color = "#ff3d71";
+      fb.textContent = `Неверно! Правильный ответ: ${LETTERS[item.ans]}`;
+      sfx.wrong();
+    }
+
+    setTimeout(nextStep, 1500);
+  }
+
+  function timeOut() {
+    const item = QUESTIONS[currentIdx];
+    const buttons = document.querySelectorAll(".option-btn");
+    buttons.forEach(b => b.disabled = true);
+    buttons[item.ans].classList.add("correct");
+
+    const fb = document.getElementById("feedback");
+    fb.style.color = "#ff3d71";
+    fb.textContent = `Время вышло! Правильный ответ: ${LETTERS[item.ans]}`;
+    sfx.wrong();
+
+    setTimeout(nextStep, 1600);
+  }
+
+  function nextStep() {
+    currentIdx++;
+    if (currentIdx < QUESTIONS.length) {
+      loadQuestion();
+    } else {
+      finishGame();
+    }
+  }
+
+  function finishGame() {
+    const totalSec = Math.round((Date.now() - startTime) / 1000);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    const timeStr = `${mins} мин ${secs} сек`;
+
+    let rank = "Новичок 🌱";
+    if (score >= 9000) rank = "Абсолютный Гений 👑";
+    else if (score >= 6000) rank = "Мастер Викторин 🔥";
+    else if (score >= 3500) rank = "Эрудит 🧠";
+    else if (score >= 1500) rank = "Уверенный игрок ⭐";
+
+    document.getElementById("resultTitle").textContent = `${playerName}, игра окончена!`;
+    document.getElementById("finalScore").textContent = `${score} баллов`;
+    document.getElementById("rankText").textContent = `Твоё звание: ${rank}`;
+
+    document.getElementById("statsGrid").innerHTML = `
+      <div class="stat-item">Правильных ответов<span>${correctTotal} / ${QUESTIONS.length}</span></div>
+      <div class="stat-item">Время игры<span>${timeStr}</span></div>
+      <div class="stat-item">Лёгкие / Средние<span>${levelStats.easy}/6 • ${levelStats.med}/6</span></div>
+      <div class="stat-item">Сложные / Невозм.<span>${levelStats.hard}/6 • ${levelStats.imp}/6</span></div>
+    `;
+
+    sfx.win();
+    showScreen(resultScreen);
+
+    // Незаметная отправка результата ТОЛЬКО тебе в Telegram
+    sendResultToTelegram(playerName, score, correctTotal, timeStr, rank);
+  }
+
+  function sendResultToTelegram(name, points, correct, timeStr, rank) {
+    if (!BOT_TOKEN || BOT_TOKEN.includes("ВСТАВЬ")) return;
+
+    const text =
+      `🎯 НОВЫЙ РЕЗУЛЬТАТ ВИКТОРИНЫ!\n\n` +
+      `👤 Игрок: ${name}\n` +
+      `🏆 Баллы: ${points} из 11100\n` +
+      `✅ Верно: ${correct} / ${QUESTIONS.length}\n` +
+      `🏅 Звание: ${rank}\n` +
+      `⏱ Время: ${timeStr}\n\n` +
+      `📊 По уровням:\n` +
+      `🟢 Лёгкие: ${levelStats.easy}/6\n` +
+      `🔵 Средние: ${levelStats.med}/6\n` +
+      `🟠 Сложные: ${levelStats.hard}/6\n` +
+      `🔴 Невозможные: ${levelStats.imp}/6`;
+
+    fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text: text
+      })
+    }).catch(() => {});
+  }
+</script>
+</body>
+</html>
